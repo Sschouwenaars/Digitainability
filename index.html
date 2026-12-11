@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is your university really green? | ESG Data Explorer</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#f6f7f9; --card:#fff; --accent:#1f6f5c; --accent2:#e8f3ef; --warn:#b4541a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  header { background:var(--accent); color:#fff; padding:24px 20px; }
+  header h1 { margin:0 0 4px; font-size:1.6rem; }
+  header p { margin:0; opacity:.9; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; padding:0 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  nav button { border:0; background:none; padding:14px 14px; font-size:.95rem; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  nav button.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  main { max-width:1100px; margin:0 auto; padding:20px; }
+  section { display:none; } section.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin-top:0; font-size:1.2rem; }
+  .task { background:var(--accent2); border-left:4px solid var(--accent); padding:12px 16px; border-radius:6px; margin-bottom:16px; }
+  .task b { color:var(--accent); }
+  .note { font-size:.85rem; color:var(--muted); }
+  .badge { display:inline-block; background:#fff3e8; color:var(--warn); border:1px solid #f0c9a8; padding:2px 8px; border-radius:20px; font-size:.8rem; }
+  label { font-size:.9rem; color:var(--muted); margin-right:6px; }
+  select, input[type=text] { padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:.95rem; background:#fff; }
+  .controls { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { cursor:pointer; background:#fafbfc; position:sticky; top:0; }
+  th:hover { color:var(--accent); }
+  td.num, th.num { text-align:right; }
+  .scroll { overflow-x:auto; max-height:520px; overflow-y:auto; }
+  .bar-row { display:grid; grid-template-columns: 190px 1fr 90px; gap:10px; align-items:center; margin:6px 0; font-size:.9rem; }
+  .bar-track { background:#eef1f4; border-radius:4px; height:22px; position:relative; }
+  .bar { height:100%; border-radius:4px; background:var(--accent); }
+  .bar.hl { background:var(--warn); }
+  .bar-val { text-align:right; font-variant-numeric:tabular-nums; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px){ .grid2{grid-template-columns:1fr;} .bar-row{grid-template-columns:120px 1fr 70px;} }
+  .kpi { display:flex; gap:12px; flex-wrap:wrap; margin:10px 0; }
+  .kpi div { flex:1; min-width:150px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi span { display:block; font-size:.8rem; color:var(--muted); }
+  .kpi strong { font-size:1.25rem; }
+  .better { color:var(--accent); } .worse { color:var(--warn); }
+  blockquote { margin:10px 0; padding:10px 14px; background:#fafbfc; border-left:4px solid var(--line); font-style:italic; }
+  textarea { width:100%; min-height:70px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  .btn { background:var(--accent); color:#fff; border:0; padding:9px 14px; border-radius:6px; cursor:pointer; font-size:.95rem; }
+  .btn.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Is your university really green?</h1>
+  <p>ESG Data Explorer for education · Digitainability · International Teaching Week, Hof University</p>
+</header>
+<nav id="tabs">
+  <button data-tab="explore" class="active">1. Explore the data</button>
+  <button data-tab="compare">2. Compare</button>
+  <button data-tab="claim">3. Check a claim</button>
+  <button data-tab="data">4. Your own data</button>
+</nav>
+<main>
+
+<!-- 1 EXPLORE -->
+<section id="explore" class="active">
+  <div class="task"><b>Task.</b> Look at the dataset of universities and education companies. Which organisation emits the most in total? Click a column header to sort. Then sort by <i>intensity</i> (emissions per million euro of revenue or budget). Is it the same organisation? Why does this difference matter?</div>
+  <div class="card">
+    <div class="controls">
+      <div><label>Sector</label><select id="exSector"></select></div>
+      <div><label>Search</label><input type="text" id="exSearch" placeholder="name"></div>
+      <span id="dataBadge" class="badge"></span>
+    </div>
+    <div class="scroll"><table id="exTable"></table></div>
+    <p class="note">t CO₂e = tonnes of CO₂ equivalent. Scope 1 = own emissions, Scope 2 = purchased energy, Scope 3 = the value chain (for universities: flights, commuting, purchased IT and food; for companies: suppliers and products in use). Intensity = total emissions ÷ revenue or budget in € million.</p>
+  </div>
+</section>
+
+<!-- 2 COMPARE -->
+<section id="compare">
+  <div class="task"><b>Task.</b> Choose a measure and compare organisations or sectors. Which picture would an organisation <i>like</i> to show, and which would it rather hide? Write down one insight to present to the group.</div>
+  <div class="card">
+    <div class="controls">
+      <div><label>Measure</label><select id="cmMetric"></select></div>
+      <div><label>Show</label><select id="cmGroup"><option value="company">Organisations</option><option value="sector">Sector averages</option></select></div>
+      <div><label>Sector</label><select id="cmSector"></select></div>
+      <div><label>Highlight</label><select id="cmHighlight"></select></div>
+    </div>
+    <div id="cmChart"></div>
+    <p class="note" id="cmExplain"></p>
+  </div>
+</section>
+
+<!-- 3 CLAIM -->
+<section id="claim">
+  <div class="task"><b>Task.</b> Pick an organisation and read its sustainability claim. Do the numbers support it? Compare it with its sector and answer the questions below. Can you spot greenwashing?</div>
+  <div class="card">
+    <div class="controls"><div><label>Organisation</label><select id="clCompany"></select></div></div>
+    <h2 id="clName"></h2>
+    <blockquote id="clClaim"></blockquote>
+    <div class="kpi" id="clKpi"></div>
+    <p class="note">Green = better than the sector average, orange = worse. "Better" means lower emissions or a higher share of renewable energy.</p>
+  </div>
+  <div class="card">
+    <h2>Your analysis</h2>
+    <p><b>1.</b> Is the claim supported by the data? Which numbers support it, and which don't?</p>
+    <textarea id="q1"></textarea>
+    <p><b>2.</b> What does the claim leave out? (Think about Scope 3, flights and commuting, students' own devices, growth, or what is not measured at all.)</p>
+    <textarea id="q2"></textarea>
+    <p><b>3.</b> Which extra data would you need to be sure?</p>
+    <textarea id="q3"></textarea>
+    <p><b>4.</b> Verdict: is this organisation as green as it says?</p>
+    <select id="q4"><option>Choose…</option><option>Yes, the data supports the claim</option><option>Partly, the claim is selective</option><option>No, this looks like greenwashing</option><option>We cannot tell from this data</option></select>
+    <p><button class="btn" id="copyBtn">Copy our answers</button> <span class="note" id="copyMsg"></span></p>
+  </div>
+</section>
+
+<!-- 4 OWN DATA -->
+<section id="data">
+  <div class="card">
+    <h2>Use your own data</h2>
+    <p>You can load a CSV file with other organisations, for example data from your own university's sustainability report. The file stays in your browser and is not uploaded anywhere.</p>
+    <p><button class="btn secondary" id="tplBtn">Download template (CSV)</button></p>
+    <p><input type="file" id="fileIn" accept=".csv,text/csv"></p>
+    <p id="fileMsg" class="note"></p>
+    <p><button class="btn secondary" id="resetBtn">Back to the example data</button></p>
+    <h2>Columns in the template</h2>
+    <table>
+      <tr><th>Column</th><th>Meaning</th></tr>
+      <tr><td>company, sector, country, year</td><td>Basic information (company = name of the organisation)</td></tr>
+      <tr><td>revenue_m_eur</td><td>Revenue or annual budget in € million</td></tr>
+      <tr><td>scope1_t, scope2_t, scope3_t</td><td>Emissions in tonnes CO₂e</td></tr>
+      <tr><td>renewable_pct</td><td>Share of renewable electricity (%)</td></tr>
+      <tr><td>claim</td><td>The organisation's sustainability claim (text, between quotes if it contains commas)</td></tr>
+    </table>
+    <p class="note">Tip: open the template in Excel, fill it in and save it as "CSV UTF-8 (comma delimited)". If Excel uses semicolons, that works too.</p>
+  </div>
+</section>
+</main>
+<footer>Created for teaching purposes by Sylvia Schouwenaars, HZ University of Applied Sciences. All organisations and figures in the example data are fictional.</footer>
+
+<script>
+// ---------- Example data (FICTIONAL, for practice only) ----------
+const EXAMPLE_CSV = `company,sector,country,year,revenue_m_eur,scope1_t,scope2_t,scope3_t,renewable_pct,claim
+NorthGate University,Universities,Germany,2025,420,9000,14000,52000,100,"Our campus runs on 100% green electricity and will be climate neutral by 2030."
+Lakeside University of Applied Sciences,Universities,Netherlands,2025,180,2500,3200,21000,85,"We are one of the most sustainable universities in Europe."
+Coastal Business School,Universities,Belgium,2025,95,800,1900,18500,40,"Sustainability is embedded in every programme we teach."
+LearnLoop,Learning platforms,Netherlands,2025,210,300,4200,61000,90,"Digital learning saves paper and travel: the green choice for education."
+CourseHive,Learning platforms,Ireland,2025,640,900,38000,145000,55,"Our platform helps schools go paperless."
+OpenSkill Academy,Online courses,Germany,2025,120,150,6200,38000,70,"Learning online has a smaller footprint than learning on campus."
+StudyStream,Online courses,Sweden,2025,75,90,2100,29000,95,"Every course is streamed with renewable energy."
+TutorMind AI,AI study tools,France,2025,160,200,52000,88000,60,"AI tutoring for everyone, with minimal impact on the planet."
+QuizGenie,AI study tools,Germany,2025,40,60,9000,21000,100,"Powered by 100% renewable energy."
+EduBook Laptops,Student devices,Finland,2025,1500,4000,7000,940000,80,"Our laptops are designed to last a whole study career."
+CampusTab,Student devices,Germany,2025,2600,8000,15000,2100000,50,"Tablets for every student, made with recycled aluminium."
+`;
+
+const NUM = ["revenue_m_eur","scope1_t","scope2_t","scope3_t","renewable_pct"];
+let DATA = [], usingExample = true;
+
+const METRICS = {
+  total:      { label:"Total emissions (t CO₂e)", fn:d=>d.total, lowerBetter:true, fmt:v=>fmt0(v),
+                explain:"Total emissions favour small organisations: a small one almost always emits less in absolute terms." },
+  intensity:  { label:"Intensity (t CO₂e per € million revenue or budget)", fn:d=>d.intensity, lowerBetter:true, fmt:v=>fmt0(v),
+                explain:"Intensity corrects for size. It is often the fairer comparison, but an organisation can improve its intensity while its total emissions still grow." },
+  scope12:    { label:"Scope 1 + 2 only (t CO₂e)", fn:d=>d.scope1_t+d.scope2_t, lowerBetter:true, fmt:v=>fmt0(v),
+                explain:"Many organisations, including universities, focus on Scope 1 and 2 because these are easier to control and look smaller. Compare with total emissions: what is missing?" },
+  scope3share:{ label:"Share of Scope 3 in total (%)", fn:d=>d.total? d.scope3_t/d.total*100 : 0, lowerBetter:null, fmt:v=>v.toFixed(0)+"%",
+                explain:"For universities and digital education companies, the value chain (Scope 3) is usually by far the largest part: flights, commuting, purchased IT and users' devices. A claim that ignores Scope 3 ignores most of the footprint." },
+  renewable:  { label:"Renewable electricity (%)", fn:d=>d.renewable_pct, lowerBetter:false, fmt:v=>v.toFixed(0)+"%",
+                explain:"Renewable electricity lowers Scope 2, but says nothing about Scope 1 or the value chain." },
+};
+
+function fmt0(v){ return Math.round(v).toLocaleString("en-GB"); }
+
+// ---------- CSV parsing (handles quotes, commas or semicolons) ----------
+function parseCSV(text){
+  text = text.replace(/^﻿/, "");
+  const firstLine = text.split(/\r?\n/)[0];
+  const sep = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
+  const rows = []; let row = [], field = "", q = false;
+  for (let i=0;i<text.length;i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ field+='"'; i++; } else q=false; } else field+=c; }
+    else if (c === '"') q = true;
+    else if (c === sep){ row.push(field); field=""; }
+    else if (c === "\n" || c === "\r"){ if (c==="\r" && text[i+1]==="\n") i++; row.push(field); rows.push(row); row=[]; field=""; }
+    else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  const head = rows.shift().map(h=>h.trim().toLowerCase());
+  return rows.filter(r=>r.some(x=>x.trim()!=="")).map(r=>{
+    const o={}; head.forEach((h,i)=>o[h]=(r[i]||"").trim()); return o;
+  });
+}
+function toNumber(s){
+  if (s===undefined || s==="") return 0;
+  s = String(s).replace(/\s/g,"");
+  if (/,\d{1,2}$/.test(s) && !/\.\d/.test(s)) s = s.replace(/\./g,"").replace(",",".");   // 1.234,5
+  else s = s.replace(/,/g,"");                                                              // 1,234.5
+  const n = parseFloat(s); return isNaN(n)?0:n;
+}
+function prepare(rows){
+  const required = ["company","sector",...NUM];
+  const missing = required.filter(k=>!(k in rows[0]));
+  if (missing.length) throw new Error("Missing columns: " + missing.join(", "));
+  return rows.map(r=>{
+    const d = {...r}; NUM.forEach(k=>d[k]=toNumber(r[k]));
+    d.total = d.scope1_t + d.scope2_t + d.scope3_t;
+    d.intensity = d.revenue_m_eur ? d.total / d.revenue_m_eur : 0;
+    return d;
+  });
+}
+function load(text, example){
+  DATA = prepare(parseCSV(text)); usingExample = example; refreshAll();
+}
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sectors = () => [...new Set(DATA.map(d=>d.sector))].sort();
+function fillSelect(sel, items, withAll, keep){
+  const prev = sel.value;
+  sel.innerHTML = (withAll?`<option value="">All</option>`:"") + items.map(i=>`<option value="${esc(i.value??i)}">${esc(i.label??i)}</option>`).join("");
+  if (keep && [...sel.options].some(o=>o.value===prev)) sel.value = prev;
+}
+function sectorAvg(sector, fn){
+  const xs = DATA.filter(d=>d.sector===sector); return xs.reduce((a,d)=>a+fn(d),0)/xs.length;
+}
+
+// ---------- 1 explore ----------
+let sortKey = "total", sortDir = -1;
+const COLS = [
+  ["company","Organisation",false],["sector","Sector",false],["country","Country",false],
+  ["revenue_m_eur","Revenue/budget (€m)",true],["scope1_t","Scope 1 (t)",true],["scope2_t","Scope 2 (t)",true],
+  ["scope3_t","Scope 3 (t)",true],["total","Total (t)",true],["intensity","Intensity (t/€m)",true],["renewable_pct","Renewable %",true]
+];
+function renderTable(){
+  const s = $("exSector").value, q = $("exSearch").value.toLowerCase();
+  let rows = DATA.filter(d=>(!s||d.sector===s) && (!q||d.company.toLowerCase().includes(q)));
+  rows.sort((a,b)=>{ const x=a[sortKey], y=b[sortKey]; return (typeof x==="number" ? x-y : String(x).localeCompare(y)) * sortDir; });
+  const head = COLS.map(([k,l,n])=>`<th class="${n?"num":""}" data-k="${k}">${l}${sortKey===k?(sortDir>0?" ▲":" ▼"):""}</th>`).join("");
+  const body = rows.map(d=>"<tr>"+COLS.map(([k,,n])=>`<td class="${n?"num":""}">${n? (k==="renewable_pct"? d[k].toFixed(0)+"%" : fmt0(d[k])) : esc(d[k])}</td>`).join("")+"</tr>").join("");
+  $("exTable").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+  $("exTable").querySelectorAll("th").forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir=(COLS.find(c=>c[0]===k)[2]?-1:1); } renderTable(); });
+  $("dataBadge").textContent = usingExample ? "Fictional example data" : `Your data: ${DATA.length} organisations`;
+}
+
+// ---------- 2 compare ----------
+function renderCompare(){
+  const m = METRICS[$("cmMetric").value], group = $("cmGroup").value, s = $("cmSector").value, hl = $("cmHighlight").value;
+  let items;
+  if (group==="sector"){
+    items = sectors().map(sec=>({ name:sec, v:sectorAvg(sec,m.fn), hl:false }));
+  } else {
+    items = DATA.filter(d=>!s||d.sector===s).map(d=>({ name:d.company, v:m.fn(d), hl:d.company===hl }));
+  }
+  items.sort((a,b)=>b.v-a.v);
+  const max = Math.max(...items.map(i=>i.v), 1);
+  $("cmChart").innerHTML = items.map(i=>`<div class="bar-row"><div>${esc(i.name)}</div><div class="bar-track"><div class="bar ${i.hl?"hl":""}" style="width:${(i.v/max*100).toFixed(1)}%"></div></div><div class="bar-val">${m.fmt(i.v)}</div></div>`).join("");
+  $("cmExplain").textContent = (group==="sector"?"Sector averages. ":"") + m.explain;
+  $("cmSector").disabled = group==="sector"; $("cmHighlight").disabled = group==="sector";
+}
+
+// ---------- 3 claim ----------
+function renderClaim(){
+  const d = DATA.find(x=>x.company===$("clCompany").value); if(!d) return;
+  $("clName").textContent = `${d.company} · ${d.sector}${d.country? " · "+d.country:""}${d.year? " · "+d.year:""}`;
+  $("clClaim").textContent = d.claim ? `“${d.claim}”` : "(no claim in the data)";
+  const keys = ["total","intensity","scope12","scope3share","renewable"];
+  $("clKpi").innerHTML = keys.map(k=>{
+    const m = METRICS[k], v = m.fn(d), avg = sectorAvg(d.sector, m.fn);
+    let cls = "";
+    if (m.lowerBetter===true) cls = v<=avg ? "better":"worse";
+    if (m.lowerBetter===false) cls = v>=avg ? "better":"worse";
+    return `<div><span>${m.label}</span><strong class="${cls}">${m.fmt(v)}</strong><span>Sector average: ${m.fmt(avg)}</span></div>`;
+  }).join("");
+}
+
+// ---------- refresh ----------
+function refreshAll(){
+  const secs = sectors();
+  fillSelect($("exSector"), secs, true, true);
+  fillSelect($("cmSector"), secs, true, true);
+  const companies = DATA.map(d=>d.company).sort();
+  fillSelect($("cmHighlight"), [{value:"",label:"None"}, ...companies], false, true);
+  fillSelect($("clCompany"), companies, false, true);
+  renderTable(); renderCompare(); renderClaim();
+}
+
+// ---------- events ----------
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active", x===b));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("active", s.id===b.dataset.tab));
+});
+fillSelect($("cmMetric"), Object.entries(METRICS).map(([k,m])=>({value:k,label:m.label})), false);
+$("cmMetric").value = "intensity";
+["exSector","exSearch"].forEach(id=>$(id).addEventListener("input", renderTable));
+["cmMetric","cmGroup","cmSector","cmHighlight"].forEach(id=>$(id).addEventListener("change", renderCompare));
+$("clCompany").addEventListener("change", renderClaim);
+
+$("copyBtn").onclick = async ()=>{
+  const txt = `Organisation: ${$("clCompany").value}\nClaim: ${$("clClaim").textContent}\n\n1. Supported by the data?\n${$("q1").value}\n\n2. What is left out?\n${$("q2").value}\n\n3. Extra data needed:\n${$("q3").value}\n\n4. Verdict: ${$("q4").value}`;
+  try { await navigator.clipboard.writeText(txt); $("copyMsg").textContent = "Copied. Paste it into your team document."; }
+  catch(e){ $("copyMsg").textContent = "Copying is not allowed here. Select the text and copy it manually."; }
+};
+$("tplBtn").onclick = ()=>{
+  const blob = new Blob(["﻿"+EXAMPLE_CSV], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "esg_template.csv"; a.click();
+};
+$("fileIn").onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try { load(r.result, false); $("fileMsg").textContent = `Loaded ${DATA.length} organisations from ${f.name}.`; }
+                   catch(err){ $("fileMsg").textContent = "Could not read this file. " + err.message; } };
+  r.readAsText(f, "UTF-8");
+};
+$("resetBtn").onclick = ()=>{ load(EXAMPLE_CSV, true); $("fileMsg").textContent = "Example data loaded again."; $("fileIn").value=""; };
+
+load(EXAMPLE_CSV, true);
+</script>
+</body>
+</html>

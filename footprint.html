@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does your digital study day cost the planet? | Digital Footprint Calculator</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#f6f7f9; --card:#fff; --accent:#1f6f5c; --accent2:#e8f3ef; --warn:#b4541a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  header { background:var(--accent); color:#fff; padding:24px 20px; }
+  header h1 { margin:0 0 4px; font-size:1.6rem; }
+  header p { margin:0; opacity:.9; }
+  main { max-width:1100px; margin:0 auto; padding:20px; display:grid; grid-template-columns: 1.1fr 1fr; gap:18px; align-items:start; }
+  @media (max-width:860px){ main{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:1.15rem; }
+  .task { background:var(--accent2); border-left:4px solid var(--accent); padding:12px 16px; border-radius:6px; margin-bottom:16px; }
+  .task b { color:var(--accent); }
+  .row { display:grid; grid-template-columns: 1fr 120px; gap:10px; align-items:center; padding:7px 0; border-bottom:1px dashed var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row label { font-size:.95rem; }
+  .row small { display:block; color:var(--muted); font-size:.78rem; }
+  .row input, .row select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:.95rem; text-align:right; }
+  .row select { text-align:left; }
+  .big { font-size:2.4rem; font-weight:700; color:var(--accent); line-height:1.1; }
+  .sub { color:var(--muted); font-size:.9rem; }
+  .kpi { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+  .kpi div { border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .kpi span { display:block; font-size:.8rem; color:var(--muted); }
+  .kpi strong { font-size:1.2rem; }
+  .bar-row { display:grid; grid-template-columns: 140px 1fr 70px; gap:8px; align-items:center; margin:6px 0; font-size:.88rem; }
+  .bar-track { background:#eef1f4; border-radius:4px; height:18px; }
+  .bar { height:100%; border-radius:4px; background:var(--accent); }
+  .bar.top { background:var(--warn); }
+  .bar-val { text-align:right; font-variant-numeric:tabular-nums; }
+  .tip { background:#fff8f1; border:1px solid #f0d6bd; border-radius:8px; padding:10px 12px; margin:10px 0 0; font-size:.92rem; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:#fafbfc; }
+  td.num { text-align:right; white-space:nowrap; }
+  .btn { background:var(--accent); color:#fff; border:0; padding:9px 14px; border-radius:6px; cursor:pointer; font-size:.95rem; }
+  .btn.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  .note { font-size:.82rem; color:var(--muted); }
+  a { color:var(--accent); }
+  .full { grid-column:1 / -1; }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>What does your digital study day cost the planet?</h1>
+  <p>Digital Footprint Calculator · Digitainability · International Teaching Week, Hof University</p>
+</header>
+
+<main>
+<div>
+  <div class="task"><b>Task.</b> Think about your <b>last study day</b>: lectures, self-study, group work and free time. Check your phone's screen-time overview if you can. Fill in how you used your devices. Then compare your result with your team: who has the largest footprint, and why?</div>
+
+  <div class="card">
+    <h2>Social media (minutes per day)</h2>
+    <div id="social"></div>
+  </div>
+  <div class="card">
+    <h2>Lectures, online classes and video (hours per day)</h2>
+    <div id="video"></div>
+  </div>
+  <div class="card">
+    <h2>AI</h2>
+    <div id="ai"></div>
+  </div>
+  <div class="card">
+    <h2>Your devices</h2>
+    <p class="note">Most of a device's footprint comes from making it, not from using it. We spread that over the years you keep it.</p>
+    <div id="devices"></div>
+  </div>
+</div>
+
+<div>
+  <div class="card" style="position:sticky; top:12px;">
+    <h2>Your digital study day</h2>
+    <div class="big" id="totalDay">0 g</div>
+    <div class="sub">CO₂ equivalent per day (estimate)</div>
+    <div class="kpi">
+      <div><span>Per year</span><strong id="totalYear">0 kg</strong></div>
+      <div><span>Kettle boils per day</span><strong id="kettles">0</strong></div>
+    </div>
+    <div id="bars"></div>
+    <div class="tip" id="tip"></div>
+    <p style="margin-top:14px"><button class="btn" id="copyBtn">Copy my result</button> <button class="btn secondary" id="resetBtn">Reset</button></p>
+    <p class="note" id="copyMsg"></p>
+  </div>
+</div>
+
+<div class="card full">
+  <h2>Think about it</h2>
+  <ol>
+    <li>Which part of your digital day has the largest footprint? Did that surprise you?</li>
+    <li>Compare with your team. What explains the differences?</li>
+    <li>Change one thing in the calculator (keep your phone longer, turn your camera off, scroll less). Which change makes the biggest difference?</li>
+    <li>Look at the sources below. Studies give very different numbers for the same activity. Why could that be, and which source would you trust most?</li>
+    <li>Your footprint is one student's. What happens when you multiply it by all students of your university? Who should take responsibility: students, universities or tech companies?</li>
+  </ol>
+</div>
+
+<div class="card full">
+  <h2>Where do these numbers come from?</h2>
+  <p class="note">All numbers are rough estimates. Results depend on the device, the network and how clean the electricity is. Different studies use different methods and come to very different results. That is part of the lesson.</p>
+  <table id="sources"></table>
+</div>
+</main>
+<footer>Created for teaching purposes by Sylvia Schouwenaars, HZ University of Applied Sciences. Nothing you enter is stored or sent anywhere.</footer>
+
+<script>
+// ---------- Emission factors (estimates, see sources table) ----------
+const SOCIAL = [ // g CO2e per minute, Greenspector via Compare the Market
+  ["tiktok","TikTok",2.63],["instagram","Instagram",1.05],["youtube","YouTube (short videos, browsing)",0.46],
+  ["snapchat","Snapchat",0.87],["facebook","Facebook",0.79],["reddit","Reddit",2.48],
+  ["pinterest","Pinterest",1.30],["linkedin","LinkedIn",0.71],["x","X (Twitter)",0.60],
+];
+const STREAM_G_PER_H = 55;     // Carbon Trust, video-on-demand, Europe
+const CALL_ON_G_PER_H = 160;   // Purdue/Yale/MIT, video conferencing, camera on
+const CALL_OFF_FACTOR = 0.04;  // camera off: up to 96% less (same study)
+const AI_TEXT_G = 0.03;        // Google, median Gemini text prompt
+const AI_TEXT_WH = 0.24;
+const AI_TEXT_ML = 0.26;
+const PHONE_KG = 55;           // Apple, iPhone 17 lifecycle
+const LAPTOP_KG = 130;         // typical manufacturer reports, ~95-150 kg
+const KETTLE_G = 55/3;         // Carbon Trust: 1 h streaming (55 g) = boiling a kettle 3 times
+
+const FIELDS = {};
+function row(container, id, label, hint, def, step, opts){
+  const el = document.createElement("div"); el.className = "row";
+  const input = opts
+    ? `<select id="${id}">${opts.map(o=>`<option value="${o[0]}" ${o[0]==def?"selected":""}>${o[1]}</option>`).join("")}</select>`
+    : `<input type="number" id="${id}" min="0" step="${step||1}" value="${def}">`;
+  el.innerHTML = `<label for="${id}">${label}${hint?`<small>${hint}</small>`:""}</label>${input}`;
+  document.getElementById(container).appendChild(el);
+  FIELDS[id] = def;
+}
+SOCIAL.forEach(([k,l,f])=>row("social", "s_"+k, l, `${f} g per minute`, 0, 5));
+row("video","streaming","Recorded lectures, series and films","Knowledge clips, lecture recordings, Netflix, YouTube", 1, 0.5);
+row("video","callsOn","Online classes and calls, camera on","Teams, Zoom, group work, FaceTime", 0, 0.5);
+row("video","callsOff","Online classes and calls, camera off","", 0, 0.5);
+row("ai","aiText","Questions to AI per day","Studying, summarising, writing, coding: ChatGPT, Gemini, Copilot…", 10, 1);
+row("devices","phoneYears","How long do you keep your phone?","", 3, 1, [[1,"1 year"],[2,"2 years"],[3,"3 years"],[4,"4 years"],[5,"5 years or more"]]);
+row("devices","laptop","Do you have a laptop?","", 1, 1, [[1,"Yes"],[0,"No"]]);
+row("devices","laptopYears","How long do you keep your laptop?","", 4, 1, [[2,"2 years"],[3,"3 years"],[4,"4 years"],[5,"5 years"],[6,"6 years or more"]]);
+
+const v = id => parseFloat(document.getElementById(id).value) || 0;
+
+function calc(){
+  const parts = [];
+  let social = 0; SOCIAL.forEach(([k,,f])=> social += v("s_"+k)*f);
+  parts.push(["Social media", social]);
+  parts.push(["Lectures, streaming", v("streaming")*STREAM_G_PER_H]);
+  parts.push(["Online classes, calls", v("callsOn")*CALL_ON_G_PER_H + v("callsOff")*CALL_ON_G_PER_H*CALL_OFF_FACTOR]);
+  parts.push(["AI questions", v("aiText")*AI_TEXT_G]);
+  parts.push(["Phone (making it)", PHONE_KG*1000/(v("phoneYears")*365)]);
+  parts.push(["Laptop (making it)", v("laptop") ? LAPTOP_KG*1000/(v("laptopYears")*365) : 0]);
+  return parts;
+}
+const fmt = n => n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString("en-GB");
+
+function render(){
+  const parts = calc(); const total = parts.reduce((a,p)=>a+p[1],0);
+  document.getElementById("totalDay").textContent = fmt(total) + " g";
+  document.getElementById("totalYear").textContent = fmt(total*365/1000) + " kg";
+  document.getElementById("kettles").textContent = (total/KETTLE_G).toFixed(1);
+  const max = Math.max(...parts.map(p=>p[1]), 1);
+  const top = parts.reduce((a,p)=>p[1]>a[1]?p:a, parts[0]);
+  document.getElementById("bars").innerHTML = parts.map(p=>`<div class="bar-row"><div>${p[0]}</div><div class="bar-track"><div class="bar ${p===top&&p[1]>0?"top":""}" style="width:${(p[1]/max*100).toFixed(1)}%"></div></div><div class="bar-val">${fmt(p[1])} g</div></div>`).join("");
+  document.getElementById("tip").innerHTML = tipFor(top[0], parts);
+}
+function tipFor(name, parts){
+  const ai = v("aiText");
+  const tips = {
+    "Social media": "<b>Biggest part: social media.</b> Apps with endless video feeds use the most. What would 30 minutes less scrolling per day save in a year?",
+    "Lectures, streaming": "<b>Biggest part: recorded lectures and streaming.</b> The screen matters most: a big TV uses far more than a phone or laptop. Watching a lecture together on one screen also helps.",
+    "Online classes, calls": "<b>Biggest part: online classes and calls.</b> Turning your camera off can cut the footprint of a call by up to 96%. But in class, seeing each other matters too. When is the camera really needed?",
+    "AI questions": `<b>Biggest part: AI.</b> Your ${ai} questions a day use about ${(ai*AI_TEXT_WH).toFixed(1)} Wh of energy and ${(ai*AI_TEXT_ML).toFixed(1)} ml of water. Note: images, video and "reasoning" models use much more than a simple text question.`,
+    "Phone (making it)": "<b>Biggest part: making your phone.</b> Most of a phone's footprint comes from production. Keeping it one year longer is often the biggest step you can take. Try it in the calculator.",
+    "Laptop (making it)": "<b>Biggest part: making your laptop.</b> Like phones, most of the footprint comes from production. Repair and keep it longer, or buy refurbished.",
+  };
+  return tips[name] || "";
+}
+
+document.querySelectorAll("input, select").forEach(el=>el.addEventListener("input", render));
+document.getElementById("resetBtn").onclick = ()=>{
+  Object.entries(FIELDS).forEach(([id,d])=>document.getElementById(id).value = d); render();
+};
+document.getElementById("copyBtn").onclick = async ()=>{
+  const parts = calc(); const total = parts.reduce((a,p)=>a+p[1],0);
+  const txt = `My digital study day: ${fmt(total)} g CO2e per day, ${fmt(total*365/1000)} kg per year\n` + parts.map(p=>`- ${p[0]}: ${fmt(p[1])} g`).join("\n");
+  try { await navigator.clipboard.writeText(txt); document.getElementById("copyMsg").textContent = "Copied. Paste it into your team document."; }
+  catch(e){ document.getElementById("copyMsg").textContent = "Copying is not allowed here. Write your result down instead."; }
+};
+
+// ---------- sources ----------
+const SRC = [
+  ["Social media","0.46 to 2.63 g per minute, depending on the app","Greenspector, measured on a smartphone, published via Compare the Market's social media carbon calculator.","https://www.comparethemarket.com.au/energy/features/social-carbon-footprint-calculator/"],
+  ["Social media (other study)","About 2.9 g per minute for TikTok, YouTube and Instagram","Greenly (2024), different method with higher results. Compare with the row above.","https://fortune.com/2024/12/13/tiktok-carbon-footprint-emissions-doomscrolling-greece-greenly/"],
+  ["Streaming","55 g per hour (Europe)","Carbon Trust (2021), white paper funded by Netflix. The viewing device is the largest part.","https://www.carbontrust.com/sites/default/files/documents/resource/public/Carbon-impact-of-video-streaming.pdf"],
+  ["Streaming and calls (other study)","150 to 1,000 g per hour","Purdue, Yale and MIT (2021). Much higher than Carbon Trust. Camera off saves up to 96%. Used here: 160 g per hour for a video call.","https://www.purdue.edu/newsroom/releases/2021/Q1/turn-off-that-camera-during-virtual-meetings,-environmental-study-says.html"],
+  ["AI text question","0.03 g, 0.24 Wh and 0.26 ml water per prompt","Google (2025), median Gemini text prompt, measured by Google itself. Images, video and long reasoning use more.","https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"],
+  ["Smartphone","55 kg over its whole life","Apple, iPhone 17 Product Environmental Report (2025). Most of it comes from production.","https://www.apple.com/environment/pdf/products/iphone/iPhone_17_PER_Sept2025.pdf"],
+  ["Laptop","About 95 to 150 kg over its whole life (130 kg used here)","Manufacturer product carbon footprints (Dell, HP), collected by Climatiq. Production is about 60 to 85%.","https://www.climatiq.io/data/product/hp-inc-probook-640-g2-europe-f6422b3b-836b-4221-979a-65ebebbe5257"],
+  ["Kettle comparison","1 hour of streaming = boiling a kettle 3 times","Carbon Trust (2021), so one kettle boil is about 18 g.","https://www.carbontrust.com/en-eu/node/1540"],
+];
+document.getElementById("sources").innerHTML = "<tr><th>Activity</th><th>Estimate</th><th>Source and notes</th></tr>" +
+  SRC.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]} <a href="${s[3]}" target="_blank" rel="noopener">Source</a></td></tr>`).join("");
+
+render();
+</script>
+</body>
+</html>
