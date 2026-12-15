@@ -47,6 +47,7 @@
   textarea { width:100%; min-height:70px; padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
   .btn { background:var(--accent); color:#fff; border:0; padding:9px 14px; border-radius:6px; cursor:pointer; font-size:.95rem; }
   .btn.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  #start td, #start th, #data td, #data th { white-space:normal; vertical-align:top; }
   footer { text-align:center; color:var(--muted); font-size:.8rem; padding:20px; }
 </style>
 </head>
@@ -56,15 +57,63 @@
   <p>ESG Data Explorer for education · Digitainability · International Teaching Week, Hof University</p>
 </header>
 <nav id="tabs">
-  <button data-tab="explore" class="active">1. Explore the data</button>
+  <button data-tab="start" class="active">Start here</button>
+  <button data-tab="explore">1. Explore the data</button>
   <button data-tab="compare">2. Compare</button>
   <button data-tab="claim">3. Check a claim</button>
   <button data-tab="data">4. Your own data</button>
 </nav>
 <main>
 
+<!-- START -->
+<section id="start" class="active">
+  <div class="card">
+    <h2>Why this app?</h2>
+    <p>Universities and education companies like to say they are green: <i>"100% renewable energy"</i>, <i>"climate neutral by 2030"</i>, <i>"online learning is better for the planet"</i>. But are these claims true? In this app you check claims against the numbers, just like a controller, auditor or sustainability analyst does in real life.</p>
+    <p>You will discover that a claim can be <b>true</b> and still give a <b>misleading</b> picture, because it only shows the part that looks good.</p>
+  </div>
+
+  <div class="card">
+    <h2>What do the numbers mean?</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th><th>Example for a university</th></tr>
+      <tr><td><b>t CO₂e</b></td><td>Tonnes of CO₂ equivalent: all greenhouse gases, converted to CO₂.</td><td>1 tonne = 1,000 kg. The footprint of one student's digital study day (Footprint Calculator) is measured in grams.</td></tr>
+      <tr><td><b>Scope 1</b></td><td>Direct emissions from the organisation itself.</td><td>Gas for heating the buildings, own cars and vans</td></tr>
+      <tr><td><b>Scope 2</b></td><td>Emissions from the electricity and heat it buys.</td><td>Electricity for lecture halls, labs and servers</td></tr>
+      <tr><td><b>Scope 3</b></td><td>Everything else in the value chain. Usually the largest part, and the hardest to measure.</td><td>Staff and student flights, commuting, purchased laptops and food, students' own devices</td></tr>
+      <tr><td><b>Revenue / budget</b></td><td>How large the organisation is, in € million per year.</td><td>A university's annual budget</td></tr>
+      <tr><td><b>Intensity</b></td><td>Total emissions ÷ revenue or budget. Makes large and small organisations comparable.</td><td>Tonnes CO₂e per € million budget</td></tr>
+      <tr><td><b>Renewable %</b></td><td>Share of the electricity that comes from renewable sources.</td><td>Green electricity contract</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>How do you use the app?</h2>
+    <ol>
+      <li><b>Explore the data:</b> look at the table and sort it by clicking a column header. Who emits most? Does that change when you sort by intensity?</li>
+      <li><b>Compare:</b> choose a measure and see the organisations as bars. Which measure makes an organisation look good, and which makes it look bad?</li>
+      <li><b>Check a claim:</b> choose one organisation, read its claim, and compare its numbers with the sector average (green = better, orange = worse). Answer the four questions and copy your answers.</li>
+      <li><b>Your own data</b> (optional): load real data, for example from your own university's sustainability report.</li>
+    </ol>
+    <p class="note">Each tab starts with a green task box. Follow the task, work in your team, and write down what you find.</p>
+  </div>
+
+  <div class="card">
+    <h2>Worked example: StudyStream</h2>
+    <blockquote>“Every course is streamed with renewable energy.”</blockquote>
+    <ul>
+      <li><b>Is it true?</b> Mostly: 95% of its electricity is renewable, and its Scope 2 emissions are low.</li>
+      <li><b>What is missing?</b> Scope 3 is about 93% of its total footprint. That includes the networks and the devices students use to watch the courses. The claim only talks about the small part.</li>
+      <li><b>Verdict:</b> <i>Partly, the claim is selective.</i> True, but it does not tell the whole story.</li>
+    </ul>
+    <p>Now try it yourself with another organisation in tab 3.</p>
+  </div>
+
+  <p class="note">All organisations and figures in this app are fictional. They are based on typical patterns in each sector, so you can practise the method without judging real institutions on incomplete data.</p>
+</section>
+
 <!-- 1 EXPLORE -->
-<section id="explore" class="active">
+<section id="explore">
   <div class="task"><b>Task.</b> Look at the dataset of universities and education companies. Which organisation emits the most in total? Click a column header to sort. Then sort by <i>intensity</i> (emissions per million euro of revenue or budget). Is it the same organisation? Why does this difference matter?</div>
   <div class="card">
     <div class="controls">
